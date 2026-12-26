@@ -18,6 +18,7 @@ const ink = (g, p, fill, o = {}) => { g.fillStyle = fill; g.fill(p); if (o.w !==
 const LOOK = [ // name, coat, what it wears, how much higher the fruit has to sit
   ['Mochi', 'brown'], ['Biscuit', 'cream', 'towel', 6], ['Pip', 'gold', 'glasses'], ['Hana', 'brown', 'flower'], ['Clove', 'dark', 'scarf'], ['Bruno', 'dark', 'mous'], ['Skipper', 'brown', 'goggles'], ['Regina', 'gold', 'crown', 11], ['Alfie', 'cream', 'tie'], ['Bebop', 'grey', 'phones', 5], ['Grandpa Oat', 'grey', 'old'], ['Peony', 'pink', 'star'],
   ['Cutlass', 'red', 'patch'], ['Paprika', 'red', 'band'], ['Sonny', 'brown', 'shades'], ['Flurry', 'blue', 'muffs', 5], ['Jester', 'freck', 'ruff'], ['Bubba', 'pink', 'dummy'], ['Baron', 'dark', 'monocle'], ['Sprout', 'mint', 'sprout', 13], ['Dozer', 'blue', 'cap', 10], ['Bamboo', 'panda'], ['Tiger Tom', 'tiger'], ['Angelo', 'white', 'halo', 3],
+  ['King Yuzu', 'white', 'royal', 13], // sold in the shop of the app only: no level ever deals him out
 ];
 const AREA = { // ground, water, wood; sky from top to bottom, the light in it, far and near hills
   grove: { ground: '#8ccb6a', spot: '#6fb650', water: '#7fe0dc', deep: '#45b7c6', wood: '#c98f55', wood2: '#8a5530', air: 'leaf', sky: ['#7fcbff', '#cdf0ff', '#fff3d2'], sun: '#fffbe0', far: '#c4eab0', near: '#a2da88' },
@@ -54,7 +55,7 @@ function get(k, ...a) {
   if ((k === 'capy' || k === 'wet') && ++guests > 48) for (const q of store.keys()) if (/^(capy|wet)/.test(q)) { store.delete(q); guests--; break; } return c;
 }
 function fresh() { guests = 0; for (const k of [...store.keys()]) if (!k.startsWith('url')) store.delete(k); } // the phone may throw the pictures away while the game sleeps
-function scale(s) { s = Math.min(4, Math.max(1, Math.ceil(s * 4) / 4)); if (s !== S) { S = s; fresh(); } }
+function scale(s) { s = Math.min(4, Math.max(1, s)); if (Math.abs(s - S) > .002) { S = s; fresh(); } }
 function url(k, ...a) { const id = 'url' + k + a.join('_'); let u = store.get(id); if (u) return u; const z = k === 'capy' ? a[2] || 2.7 : 3, [draw, w, h] = pic[k](...a), [c, g] = paper(w, h, z); if (!draw(g)) return 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; store.set(id, u = c.toDataURL()); return u; }
-return { INK, AREA, AREAS, LOOK, DIP, MOODS: Object.keys(ATLAS.c), FRUITS: HAS.fruit, EXTRAS: HAS.extra, ICONS: HAS.icon, get S() { return S; }, load, has, files, ripe: (k, ...a) => store.has(k + a.join('_')), onload: f => hooks.push(f), scale, fresh, get, url, spr, raw: (k, ...a) => pic[k](...a)[0], draw: { P, circle, oval, box, flat, line, ink, mix, fade, glow } };
+return { INK, AREA, AREAS, LOOK, DIP, MOODS: Object.keys(ATLAS.c), FRUITS: HAS.fruit, EXTRAS: HAS.extra, ICONS: HAS.icon, get S() { return S; }, load, has, files, ripe: (k, ...a) => store.has(k + a.join('_')), onload: f => hooks.push(f), still, scale, fresh, get, url, spr, raw: (k, ...a) => pic[k](...a)[0], draw: { P, circle, oval, box, flat, line, ink, mix, fade, glow } };
 })();
