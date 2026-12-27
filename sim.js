@@ -18,6 +18,11 @@ function plan(n) { // the shape of a level; how tangled it is comes from the tab
   return { n, kinds: fresh ? 4 : kinds, tubes: n < 28 ? 4 : n > 50 && n % 4 === 0 ? 6 : 5, guests: fresh ? 8 : Math.min(18, 8 + Math.floor(n / 7)) + wave + (seats > 3 ? 3 : 0), seats, h, fresh };
 }
 
+// Shuffles the same way on every device. sort(() => rnd() - .5) asks a different number of times in every browser, and the levels were picked for the order below.
+function jumble(a, rnd) {
+  const less = () => rnd() - .5 < 0, n = a.length; if (n < 2) return a; let run = 2; const down = less(); while (run < n && less() === down) run++; if (down) a.splice(0, run, ...a.slice(0, run).reverse());
+  for (let i = run; i < n; i++) { let l = 0, r = i; while (l < r) { const m = l + r >> 1; if (less()) r = m; else l = m + 1; } a.splice(l, 0, a.splice(i, 1)[0]); } return a;
+}
 // ---------- building ---------- code = seed and tangle; the fruits are dealt in the order they are needed, then jostled
 function build(n, code, o) {
   const p = { ...plan(n), ...o }, rnd = random(n * 7919 + code * 104729 + 17), tangle = TANGLE[code % 12], pick = a => a[Math.floor(rnd() * a.length)], guests = []; let lastK = -1;
@@ -25,7 +30,7 @@ function build(n, code, o) {
   const share = Array.from({ length: p.kinds }, (_, i) => i); // every kind turns up at least once
   for (let i = 0; i < p.guests; i++) {
     let k; do k = i < share.length ? share[i] : Math.floor(rnd() * p.kinds); while (k === lastK && p.kinds > 2 && i >= share.length); lastK = k; let want = [k, k, k], q = rnd();
-    if (NEWS[n] === 'size' ? i % 2 : has(n, 'size') && q < .3 && !(NEWS[n] === 'picky' && i % 3 === 1)) want = Array(rnd() < .5 ? 2 : 5).fill(k); else if (NEWS[n] === 'picky' ? i % 3 === 1 : has(n, 'picky') && q > .84) { const a = share.slice().sort(() => rnd() - .5); want = [a[0], a[1], a[2 % a.length]]; }
+    if (NEWS[n] === 'size' ? i % 2 : has(n, 'size') && q < .3 && !(NEWS[n] === 'picky' && i % 3 === 1)) want = Array(rnd() < .5 ? 2 : 5).fill(k); else if (NEWS[n] === 'picky' ? i % 3 === 1 : has(n, 'picky') && q > .84) { const a = jumble(share.slice(), rnd); want = [a[0], a[1], a[2 % a.length]]; }
     guests.push({ want, look: newLook && i === 2 ? newest : pick(looks) });
   }
   if (p.guests > 5) for (let i = p.guests - 1; i > 0; i--) { const j = Math.max(0, i - Math.floor(rnd() * 4)); [guests[i], guests[j]] = [guests[j], guests[i]]; }
@@ -43,6 +48,7 @@ function build(n, code, o) {
 }
 
 // ---------- playing ----------
+const more = lost => Math.max(0, Math.min(3, lost - 1)); // whoever keeps losing a level gets one more place in the basket each time, from the second loss on
 let ids = 1;
 function open(level) {
   const st = { level, tubes: level.tubes.map(q => q.map(c => ({ ...c, id: ids++ }))), locks: level.locks.slice(), basket: [], stream: [], seats: Array(level.seats).fill(-1), next: 0, guests: level.guests.map((g, i) => ({ i, want: g.want.slice(), got: g.want.map(() => 0), look: g.look, left: g.want.length })), served: 0, cap: level.cap, ducks: level.ducks ? [6, 11].slice(0, level.ducks) : [], over: '', moves: 0, extra: 0, ev: [] };
@@ -94,6 +100,6 @@ const rate = (level, runs, care = .82, seed = 1) => { const rnd = random(seed); 
 const TABLE = typeof LEVELS === 'string' ? LEVELS : ''; const cache = {};
 function level(n) { if (cache[n]) return cache[n]; const m = n <= BASE ? n : BASE - 200 + ((n - 1) % 200) + 1; let code = n <= BASE ? parseInt(TABLE.slice(n * 2 - 2, n * 2), 36) : NaN; if (!Number.isFinite(code)) { for (let i = 0; i < 40; i++) { code = 5 + i + (n * 31) % 700; const l = build(n, code); if (rate(l, 8, .95, 3) >= .25) break; } } return cache[n] = build(n, code); }
 
-return { KINDS, CAP, BASE, FRUIT, NEWS, LOOKS, lookAt, has, hardOf, plan, build, level, open, drop, ready, bunch, load, taker, need, net, breeze, stool, copy, choose, trial, rate, random };
+return { KINDS, CAP, BASE, more, FRUIT, NEWS, LOOKS, lookAt, has, hardOf, plan, build, level, open, drop, ready, bunch, load, taker, need, net, breeze, stool, copy, choose, trial, rate, random };
 })();
 if (typeof module !== 'undefined') module.exports = SIM;
