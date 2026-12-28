@@ -3,7 +3,7 @@
 TOUR = (() => {
   const css = (x0, y0, x1, y1) => { const [a, b] = onScreen(x0, y0), [c, d] = onScreen(x1, y1); return [a, b, c - a, d - b]; }, clear = () => $('#card').hidden && !tab, inside = n => scene === 'level' && clear() && !st.over && now.n >= n, done = () => save.count.build || 0;
   const tube = i => { const w = Math.min(50, L.gx - 7) / 2 + 2, x = tubeX(i); return css(x - w, L.ty - 26, x + w, L.ty + L.gy * 3 + 4); }, best = () => SIM.choose(st, () => .5, 1), empty = () => ORDER.find(i => !((save.built[ART.AREAS[shown]] || 0) >> i & 1));
-  const room = () => innerWidth >= innerHeight ? css(-6, -8, 386, 92) : [0, innerHeight * .86, innerWidth, innerHeight * .14]; // for the first words: over the fence, or below the tubes where the helpers still sleep
+  const room = () => { if (innerWidth < innerHeight) return [0, innerHeight * .86, innerWidth, innerHeight * .14]; const [x, y, w, h] = css(-6, -8, 386, 92), u = Math.max(w, Math.min(300, innerWidth * .4)); return [Math.max(0, x + w - u), y, u, h]; }; // for the first words: over the fence, or below the tubes where the helpers still sleep
   let aim = null, built = 0; const tap = (k, m) => ({ k, soft: true, room, set: () => { aim = best(); }, at: () => tube(aim), hand: () => onScreen(tubeX(aim), L.ty + 8), can: () => now.n === 1 && taps < 2, done: () => taps > m });
   return Tour({ T, mem: save.tour, keep: persist, tongues: { all: () => Object.keys(LANG).map(k => [k, LANG[k].name]), now: () => save.lang, pick: k => { speak(k); persist(); } }, busy: () => mode !== 'play' || dead || !$('#load').hidden, tap: () => { wake(); sfx.tap(); }, left: leftTour, hand: () => icon('hand'), lessons: {
     level: { here: () => inside(1), gone: () => save.lvl > 1, steps: [
