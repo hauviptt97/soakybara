@@ -103,3 +103,9 @@ function level(n) { if (cache[n]) return cache[n]; const m = n <= BASE ? n : BAS
 return { KINDS, CAP, BASE, more, FRUIT, NEWS, LOOKS, lookAt, has, hardOf, plan, build, level, open, drop, ready, bunch, load, taker, need, net, breeze, stool, copy, choose, trial, rate, random };
 })();
 if (typeof module !== 'undefined') module.exports = SIM;
+// Browsers from before 2022 (Chrome 98, iOS 15 and older) lack these two: the game would not open there, or would draw without its panels.
+if (!Object.hasOwn) Object.hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+if (typeof window !== 'undefined') for (const C of [window.Path2D, window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) if (C && !C.prototype.roundRect) C.prototype.roundRect = function (x, y, w, h, r = 0) {
+  if (w < 0) { x += w; w = -w; } if (h < 0) { y += h; h = -h; } r = Math.min(r, w / 2, h / 2);
+  this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); this.moveTo(x, y);
+};
